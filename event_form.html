@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ mode }} Event · Event Management System{% endblock %}
+{% block content %}
+<section class="form-card">
+  <p class="section-kicker">{{ mode|upper }} EVENT</p>
+  <h2>{{ mode }} event</h2>
+  <form method="post">
+    <label>Title <input type="text" name="title" required value="{{ event.title or '' }}" placeholder="e.g. Python Workshop"></label>
+    <label>Description <textarea name="description" required rows="4" placeholder="What is this event about?">{{ event.description or '' }}</textarea></label>
+    <div class="form-row">
+      <label>Category
+        <select name="category" required>
+          <option value="">Choose category</option>
+          {% for cat in categories %}
+          <option value="{{ cat }}" {% if event.category == cat %}selected{% endif %}>{{ cat }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Venue <input type="text" name="venue" required value="{{ event.venue or '' }}" placeholder="e.g. Main Auditorium"></label>
+    </div>
+    <div class="form-row">
+      <label>Date <input type="date" name="event_date" required value="{{ event.event_date or '' }}"></label>
+      <label>Time <input type="time" name="event_time" value="{{ event.event_time or '10:00' }}"></label>
+    </div>
+    <div class="form-row">
+      <label>Total seats (capacity) <input type="number" name="capacity" required min="1" value="{{ event.capacity or '' }}"></label>
+      <label>Price in ₹ (0 = free) <input type="number" name="price" min="0" step="1" value="{{ event.price if event.price is defined else 0 }}"></label>
+    </div>
+    <button class="button button-primary button-block" type="submit">{{ mode }} event</button>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Events · Event Management System{% endblock %}
+{% block content %}
+<section class="hero">
+  <p class="eyebrow"><span class="status-dot"></span> DISCOVER · BOOK · ATTEND</p>
+  <h1>Find your next <span>event.</span></h1>
+  <p class="muted">Browse tech talks, workshops, cultural fests, sports, seminars and hackathons. Book your seat before it fills up.</p>
+  <form class="search-bar" method="get" action="{{ url_for('index') }}">
+    <input type="search" id="searchInput" name="q" value="{{ search }}" placeholder="Search events by title...">
+    <select name="category" id="categorySelect">
+      <option value="">All categories</option>
+      {% for cat in categories %}
+        <option value="{{ cat }}" {% if category == cat %}selected{% endif %}>{{ cat }}</option>
+      {% endfor %}
+    </select>
+    <button class="button button-primary" type="submit">Search</button>
+    {% if search or category %}<a class="button button-ghost" href="{{ url_for('index') }}">Clear</a>{% endif %}
+  </form>
+</section>
+
+<section class="events-grid" id="eventsGrid">
+  {% for event in events %}
+  <article class="event-card" data-title="{{ event.title|lower }}" data-category="{{ event.category }}">
+    <div class="event-meta"><span class="badge">{{ event.category }}</span><span>{{ event.event_date }} · {{ event.event_time }}</span></div>
+    <h3>{{ event.title }}</h3>
+    <p class="muted">{{ event.description }}</p>
+    <p class="event-venue">📍 {{ event.venue }}</p>
+    <div class="seat-bar"><span style="width: {{ (event.booked_seats * 100 // event.capacity) if event.capacity else 0 }}%"></span></div>
+    <p class="seat-text">{{ event.booked_seats }}/{{ event.capacity }} seats booked · <strong>{{ event.seats_left }} left</strong></p>
+    <div class="event-footer">
+      <span class="price">{% if event.price and event.price > 0 %}₹{{ '%.0f'|format(event.price) }}{% else %}Free{% endif %}</span>
+      {% if event.seats_left > 0 %}
+        {% if current_user %}
+        <form method="post" action="{{ url_for('book_event', event_id=event.id) }}" class="book-form">
+          <input type="number" name="seats" value="1" min="1" max="{{ event.seats_left }}" aria-label="Seats">
+          <button class="button button-primary" type="submit">Book</button>
+        </form>
+        {% else %}
+        <a class="button button-primary" href="{{ url_for('login') }}">Login to book</a>
+        {% endif %}
+      {% else %}
+        <span class="badge badge-full">House full</span>
+      {% endif %}
+    </div>
+  </article>
+  {% else %}
+  <div class="empty-state">
+    <h3>No events found</h3>
+    <p class="muted">Try a different search or category.</p>
+  </div>
+  {% endfor %}
+</section>
+{% endblock %}

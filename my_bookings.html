@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}My Bookings · Event Management System{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div><p class="section-kicker">MY BOOKINGS</p><h2>Your booked events</h2></div>
+  <a class="button button-primary" href="{{ url_for('index') }}">Browse events</a>
+</section>
+
+{% if bookings %}
+<section class="events-grid">
+  {% for booking in bookings %}
+  <article class="event-card">
+    <div class="event-meta"><span class="badge">{{ booking.category }}</span><span>{{ booking.event_date }} · {{ booking.event_time }}</span></div>
+    <h3>{{ booking.title }}</h3>
+    <p class="muted">{{ booking.description }}</p>
+    <p class="event-venue">📍 {{ booking.venue }}</p>
+    <p class="seat-text">🎟️ {{ booking.seats }} seat(s) booked</p>
+    <div class="event-footer">
+      <span class="price">{% if booking.price and booking.price > 0 %}₹{{ '%.0f'|format(booking.price * booking.seats) }} total{% else %}Free{% endif %}</span>
+      <form method="post" action="{{ url_for('cancel_booking', booking_id=booking.booking_id) }}" data-confirm="Cancel this booking?">
+        <button class="button button-danger" type="submit">Cancel booking</button>
+      </form>
+    </div>
+  </article>
+  {% endfor %}
+</section>
+{% else %}
+<div class="empty-state">
+  <h3>No bookings yet</h3>
+  <p class="muted">Find an event you like and book your seat.</p>
+  <a class="button button-primary" href="{{ url_for('index') }}">Browse events</a>
+</div>
+{% endif %}
+{% endblock %}
